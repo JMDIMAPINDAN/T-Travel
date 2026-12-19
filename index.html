@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#126b5b"><link rel="manifest" href="manifest.webmanifest">
+<title>T-Travel</title>
+<style>
+:root{--g:#126b5b;--bg:#f5f8f7;--ink:#18312d;--muted:#657773;--line:#e2eae7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans TC",sans-serif}
+header{background:var(--g);color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px}
+.brand{font-size:26px;font-weight:800}.tag{font-size:13px;opacity:.9}.loc{margin-top:18px;background:#ffffff20;border:1px solid #ffffff55;padding:11px;border-radius:13px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
+main{padding:18px 16px 85px;max-width:720px;margin:auto}.title{font-size:19px;font-weight:750;margin:20px 2px 4px}.sub{font-size:12px;color:var(--muted);margin:0 2px 13px}
+.row{display:flex;gap:8px}.row input{min-width:0;flex:1;border:1px solid var(--line);border-radius:13px;padding:14px;font-size:15px}.btn{border:0;border-radius:12px;background:var(--g);color:white;padding:12px 15px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;text-align:left;min-height:130px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:5px}.emoji{font-size:27px}.tile strong{font-size:16px}.zh,.desc{font-size:12px;color:var(--muted)}.desc{font-size:11px}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin-top:15px}.panel p{font-size:13px;line-height:1.5;color:var(--muted)}.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:#e8f4f0;color:var(--g);text-decoration:none;border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:700}
+.note{font-size:11px;color:var(--muted);line-height:1.5}footer{position:fixed;bottom:0;left:0;right:0;background:#fffffff0;border-top:1px solid var(--line);padding:13px;text-align:center;color:var(--muted);font-size:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><div class="brand">🇹🇼 T-Travel</div><div class="tag">Your English Travel Companion in Taiwan · 台灣旅遊助手</div>
+<div class="loc"><span id="locText">📍 Location not detected · 尚未取得位置</span><button class="btn" id="gps">Use GPS</button></div></header>
+<main>
+<div class="title">Where do you want to go?</div><div class="sub">你想去哪裡？ · Enter a destination for transit directions.</div>
+<div class="row"><input id="dest" placeholder="e.g. Tainan Station"><button class="btn" id="go">Go</button></div>
+<div class="title">Choose transportation</div><div class="sub">交通工具 · English names with Traditional Chinese</div>
+<div class="grid">
+<button class="tile" data-q="YouBike station"><span class="emoji">🚲</span><strong>YouBike</strong><span class="zh">公共自行車</span><span class="desc">Nearby bike stations</span></button>
+<button class="tile" data-q="bus stop"><span class="emoji">🚌</span><strong>City Bus</strong><span class="zh">市區公車</span><span class="desc">Stops and bus routes</span></button>
+<button class="tile" data-q="Taiwan Railway station"><span class="emoji">🚆</span><strong>TRA Train</strong><span class="zh">臺鐵</span><span class="desc">Railway stations</span></button>
+<button class="tile" data-q="Taiwan High Speed Rail station"><span class="emoji">🚄</span><strong>High-Speed Rail</strong><span class="zh">台灣高鐵</span><span class="desc">HSR stations</span></button>
+<button class="tile" data-q="MRT station"><span class="emoji">🚇</span><strong>MRT / Metro</strong><span class="zh">捷運</span><span class="desc">Metro stations</span></button>
+<button class="tile" id="planner"><span class="emoji">🗺️</span><strong>Route Planner</strong><span class="zh">路線規劃</span><span class="desc">Plan a public transport trip</span></button>
+</div>
+<div class="panel"><strong>Quick travel help · 快速交通資訊</strong>
+<p>This first prototype uses Google Maps for nearby searches and transit directions. Live bike counts, bus ETAs and train schedules inside T-Travel are not connected yet.</p>
+<div class="links"><a href="https://www.youbike.com.tw/" target="_blank">YouBike Official</a><a href="https://www.tdx.gov.tw/" target="_blank">Taiwan TDX Data</a><a href="https://www.railway.gov.tw/tra-tip-web/tip" target="_blank">TRA Railway</a><a href="https://www.thsrc.com.tw/" target="_blank">Taiwan HSR</a></div></div>
+<p class="note">Check operator information before travelling. Location access is optional and only used to center your searches.</p>
+</main><footer>🏠 Home　 ·　 English + 繁體中文　 ·　 GPS on request</footer>
+<script>
+let pos=null;const status=(s)=>document.getElementById('locText').textContent=s;
+document.getElementById('gps').onclick=()=>{if(!navigator.geolocation){status('GPS unavailable');return}status('Getting location…');navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};status('📍 GPS ready · '+pos.lat.toFixed(4)+', '+pos.lng.toFixed(4))},()=>status('Location permission denied or unavailable'),{enableHighAccuracy:true,timeout:12000})};
+function nearby(q){let s=q+(pos?' near '+pos.lat+','+pos.lng:' near me Taiwan');open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s),'_blank')}
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>nearby(b.dataset.q));
+function route(){let d=document.getElementById('dest').value.trim();if(!d){alert('Please enter a destination / 請輸入目的地');return}let u='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d)+'&travelmode=transit';if(pos)u+='&origin='+encodeURIComponent(pos.lat+','+pos.lng);open(u,'_blank')}
+document.getElementById('go').onclick=route;document.getElementById('planner').onclick=()=>document.getElementById('dest').focus();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
